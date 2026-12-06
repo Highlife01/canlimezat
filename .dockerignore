@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.firebase
+.hallmark
+.env*
+*.key
+*.pem
+*service-account*.json
+*credentials*.json
+tests
+scripts
+hosting
+README.md

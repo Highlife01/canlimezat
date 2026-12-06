@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "database": "canlimezat",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "site": "canlimezat",
+    "public": "hosting",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "canlimezat-web",
+          "region": "europe-west1"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+import {firebase} from '../lib/firebase.mjs';
+const email=process.argv[2];if(!email||!email.includes('@'))throw new Error('Usage: npm run seed -- admin@example.com (register this account first)');const {auth,db}=firebase();const u=await auth.getUserByEmail(email);const ref=db.collection('users').doc(u.uid);await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)throw new Error('Register via the site first');tx.update(ref,{role:'admin'});});console.log('Admin role granted in named CanlıMezat database:',u.uid);
