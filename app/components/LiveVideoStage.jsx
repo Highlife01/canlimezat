@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Radio, Video, VideoOff, Volume2, VolumeX } from 'lucide-react';
+import { Gavel, Radio, Video, VideoOff, Volume2, VolumeX } from 'lucide-react';
 import { apiRequest } from '../lib-client/api';
 
 export default function LiveVideoStage({
   lot,
   livekitEnabled,
   canBroadcast,
-  duotone,
   onVideoStateChange,
 }) {
   const videoSlotRef = useRef(null);
@@ -29,7 +28,6 @@ export default function LiveVideoStage({
   mutedRef.current = muted;
   publishingRef.current = publishing;
 
-  // Unconditional unmount cleanup for both viewer and broadcaster rooms
   useEffect(() => {
     return () => {
       if (roomRef.current) {
@@ -241,7 +239,7 @@ export default function LiveVideoStage({
 
   return (
     <div className="room-stage">
-      <div className={`room-media ${duotone && !hasRemoteVideo ? 'room-media--duotone' : ''}`}>
+      <div className="room-media">
         <div
           ref={videoSlotRef}
           style={{
@@ -255,46 +253,47 @@ export default function LiveVideoStage({
           (lot.image ? (
             <img src={lot.image} alt={lot.title} referrerPolicy="no-referrer" />
           ) : (
-            <div className="lot-item__placeholder">
-              Bu ürün için görsel eklenmemiş. Satıcı detayları açıklama bölümünde yer alır.
+            <div className="lot-card__placeholder">
+              <Gavel size={32} aria-hidden="true" />
+              <span>Bu ürün için görsel eklenmemiş. Detaylar aşağıda yer alır.</span>
             </div>
           ))}
+        {lot.status === 'live' && (
+          <div className="lot-card__badges">
+            <span className="badge badge--live">
+              <Radio size={11} aria-hidden="true" />
+              {hasRemoteVideo ? 'CANLI YAYIN' : 'CANLI MEZAT'}
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="lot-item__foot">
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span className="field__help" aria-live="polite">
           {statusMessage ||
             (hasRemoteVideo
               ? 'Canlı video akışı aktif.'
-              : lot.videoActive && !livekitEnabled
-                ? 'Video servisi kapalı; ürün görseli gösteriliyor.'
-                : 'Mezat süresi video oturumundan bağımsız olarak sunucu saatine göre işler.')}
+              : 'Mezat süresi video bağlantısından bağımsız olarak sunucu saatine göre işler.')}
         </span>
 
-        <div style={{ display: 'flex', gap: 'var(--space-xs)', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {connected && !publishing && (
-            <button type="button" className="btn btn--quiet btn--sm" onClick={toggleMute}>
-              {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+            <button type="button" className="btn btn--secondary btn--sm" onClick={toggleMute}>
+              {muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
               {muted ? 'Sesi aç' : 'Sesi kapat'}
             </button>
           )}
           {canBroadcast && lot.status === 'live' && (
             <button
               type="button"
-              className={`btn btn--sm ${publishing ? 'btn--accent' : 'btn--quiet'}`}
+              className={`btn btn--sm ${publishing ? 'btn--danger' : 'btn--secondary'}`}
               disabled={publishBusy}
               aria-busy={publishBusy}
               onClick={togglePublish}
             >
-              {publishing ? <VideoOff size={16} aria-hidden="true" /> : <Video size={16} aria-hidden="true" />}
+              {publishing ? <VideoOff size={15} aria-hidden="true" /> : <Video size={15} aria-hidden="true" />}
               {publishing ? 'Yayını durdur' : 'Kamera yayını aç'}
             </button>
-          )}
-          {lot.videoActive && !canBroadcast && !connected && livekitEnabled && (
-            <span className="status-tag status-tag--live">
-              <Radio size={14} aria-hidden="true" />
-              Video hazır
-            </span>
           )}
         </div>
       </div>

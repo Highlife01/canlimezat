@@ -40,7 +40,6 @@ export default function LotRoomModal({
   const [noteSaved, setNoteSaved] = useState(false);
   const [ownBidVersion, setOwnBidVersion] = useState(null);
   const [busyAction, setBusyAction] = useState('');
-  const [duotone, setDuotone] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   const closeBtnRef = useRef(null);
@@ -51,13 +50,11 @@ export default function LotRoomModal({
   onCloseRef.current = onClose;
   escapeDisabledRef.current = escapeDisabled;
 
-  // Scoped 1-second timer only while lot room is open
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, []);
 
-  // Reset local per-lot note/bid tracking when switching lot or user
   useEffect(() => {
     setNoteDirty(false);
     noteDirtyRef.current = false;
@@ -87,7 +84,6 @@ export default function LotRoomModal({
     loadDetail();
   }, [loadDetail]);
 
-  // Modal focus management, body scroll lock, Escape handling
   useEffect(() => {
     const previousFocus = document.activeElement;
     const prevOverflow = document.body.style.overflow;
@@ -116,7 +112,6 @@ export default function LotRoomModal({
     return (liveLot.version || 0) >= (detail.lot.version || 0) ? liveLot : detail.lot;
   }, [liveLot, detail]);
 
-  // Accurately reflects outbid state immediately when liveLot.version advances past user's bid
   const isHighestBidder = Boolean(
     user &&
       lot &&
@@ -318,27 +313,20 @@ export default function LotRoomModal({
           <div>
             <h2 id="lot-room-title">{lot ? lot.title : 'Lot yükleniyor…'}</h2>
             {lot && (
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 'var(--space-sm)',
-                  marginTop: 'var(--space-xs)',
-                }}
-              >
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                 <span
-                  className={`status-tag ${
+                  className={`badge ${
                     lot.status === 'live'
-                      ? 'status-tag--live'
+                      ? 'badge--live'
                       : lot.status === 'sold'
-                        ? 'status-tag--sold'
+                        ? 'badge--sold'
                         : ''
                   }`}
                 >
                   {statusLabel(lot.status)}
                 </span>
-                <span className="status-tag">{lot.category}</span>
-                <span className="status-tag">
+                <span className="badge badge--gold">{lot.category}</span>
+                <span className="badge">
                   {lot.mode === 'auction' ? 'Açık artırma' : 'Hemen al'}
                 </span>
               </div>
@@ -347,11 +335,11 @@ export default function LotRoomModal({
           <button
             ref={closeBtnRef}
             type="button"
-            className="btn btn--quiet btn--icon"
+            className="btn btn--ghost btn--icon"
             onClick={() => onCloseRef.current()}
             aria-label="Lot penceresini kapat"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={19} aria-hidden="true" />
           </button>
         </div>
 
@@ -369,108 +357,92 @@ export default function LotRoomModal({
                 lot={lot}
                 livekitEnabled={livekitEnabled}
                 canBroadcast={Boolean(detail?.personal?.canBroadcast)}
-                duotone={duotone}
                 onVideoStateChange={() => loadDetail()}
               />
 
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 'var(--space-xs)',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div style={{ display: 'flex', gap: 'var(--space-xs)', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={handleToggleFavorite}
+                >
+                  <Heart
+                    size={15}
+                    aria-hidden="true"
+                    style={
+                      detail?.personal?.isFavorite
+                        ? { color: 'var(--gold)', fill: 'var(--gold)' }
+                        : undefined
+                    }
+                  />
+                  {detail?.personal?.isFavorite ? 'Favoride' : 'Favoriye ekle'} (
+                  {detail?.lot?.favoriteCount ?? lot.favoriteCount ?? 0})
+                </button>
+                {detail?.seller && user?.uid !== detail.seller.id && (
                   <button
                     type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={handleToggleFavorite}
+                    className="btn btn--secondary btn--sm"
+                    onClick={handleToggleFollow}
                   >
-                    <Heart size={16} aria-hidden="true" />
-                    {detail?.personal?.isFavorite ? 'Favoride' : 'Favoriye ekle'} (
-                    {detail?.lot?.favoriteCount ?? lot.favoriteCount ?? 0})
-                  </button>
-                  {detail?.seller && user?.uid !== detail.seller.id && (
-                    <button
-                      type="button"
-                      className="btn btn--quiet btn--sm"
-                      onClick={handleToggleFollow}
-                    >
-                      {detail.personal?.isFollowingSeller ? (
-                        <UserCheck size={16} aria-hidden="true" />
-                      ) : (
-                        <UserPlus size={16} aria-hidden="true" />
-                      )}
-                      {detail.personal?.isFollowingSeller ? 'Takip ediliyor' : 'Satıcıyı takip et'} (
-                      {detail.seller.followerCount || 0})
-                    </button>
-                  )}
-                </div>
-
-                {lot.image && (
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => setDuotone((d) => !d)}
-                  >
-                    {duotone ? 'Doğal renkte incele' : 'Baskı tonunda incele'}
+                    {detail.personal?.isFollowingSeller ? (
+                      <UserCheck size={15} aria-hidden="true" />
+                    ) : (
+                      <UserPlus size={15} aria-hidden="true" />
+                    )}
+                    {detail.personal?.isFollowingSeller ? 'Takip ediliyor' : 'Satıcıyı takip et'} (
+                    {detail.seller.followerCount || 0})
                   </button>
                 )}
               </div>
 
-              <div className="rule-hair" style={{ paddingTop: 'var(--space-md)' }}>
-                <h3>Ürün bilgisi ve ekspertiz</h3>
-                <p style={{ marginTop: 'var(--space-xs)' }}>{lot.description}</p>
-                <dl className="particulars" style={{ marginTop: 'var(--space-md)' }}>
-                  <div className="particulars__row">
-                    <dt className="particulars__key">Satıcı</dt>
-                    <dd className="particulars__val">
+              <div className="surface-card" style={{ padding: 16 }}>
+                <h3 style={{ marginBottom: 8 }}>Ürün bilgisi</h3>
+                <p style={{ color: 'var(--ink-2)', marginBottom: 14 }}>{lot.description}</p>
+                <dl className="meta-list">
+                  <div className="meta-list__row">
+                    <dt>Satıcı</dt>
+                    <dd>
                       {detail?.seller?.name || lot.sellerName}
                       {detail?.seller?.city ? `, ${detail.seller.city}` : ''}
                     </dd>
                   </div>
                   {lot.conditionGrade && (
-                    <div className="particulars__row">
-                      <dt className="particulars__key">Kondisyon</dt>
-                      <dd className="particulars__val">{lot.conditionGrade}</dd>
+                    <div className="meta-list__row">
+                      <dt>Kondisyon</dt>
+                      <dd>{lot.conditionGrade}</dd>
                     </div>
                   )}
                   {lot.period && (
-                    <div className="particulars__row">
-                      <dt className="particulars__key">Dönem</dt>
-                      <dd className="particulars__val">{lot.period}</dd>
+                    <div className="meta-list__row">
+                      <dt>Dönem</dt>
+                      <dd>{lot.period}</dd>
                     </div>
                   )}
                   {lot.origin && (
-                    <div className="particulars__row">
-                      <dt className="particulars__key">Menşei</dt>
-                      <dd className="particulars__val">{lot.origin}</dd>
+                    <div className="meta-list__row">
+                      <dt>Menşei</dt>
+                      <dd>{lot.origin}</dd>
                     </div>
                   )}
                   {lot.mode === 'auction' && (
-                    <div className="particulars__row">
-                      <dt className="particulars__key">Son saniye kuralı</dt>
-                      <dd className="particulars__val">
+                    <div className="meta-list__row">
+                      <dt>Son saniye kuralı</dt>
+                      <dd>
                         {lot.antiSnipeSeconds > 0
-                          ? `Son ${lot.antiSnipeSeconds} saniyede gelen her teklif süreyi uzatır (üst sınır kayıtlı).`
-                          : 'Uzatma kapalı.'}
+                          ? `Son ${lot.antiSnipeSeconds} sn uzatma aktif`
+                          : 'Kapalı'}
                       </dd>
                     </div>
                   )}
                 </dl>
               </div>
 
-              <div className="rule-hair" style={{ paddingTop: 'var(--space-md)' }}>
-                <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
-                  <MessageSquare size={20} aria-hidden="true" />
-                  Yorumlar ve sorular ({detail?.comments?.length || 0})
+              <div className="surface-card" style={{ padding: 16 }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                  <MessageSquare size={18} aria-hidden="true" />
+                  Canlı sohbet ve sorular ({detail?.comments?.length || 0})
                 </h3>
-                <form
-                  className="bid-custom"
-                  onSubmit={handleCommentSubmit}
-                  style={{ marginTop: 'var(--space-sm)' }}
-                >
+                <form className="bid-custom" onSubmit={handleCommentSubmit}>
                   <input
                     type="text"
                     className="input"
@@ -484,14 +456,14 @@ export default function LotRoomModal({
                   />
                   <button
                     type="submit"
-                    className="btn btn--quiet"
+                    className="btn btn--secondary"
                     disabled={busyAction === 'comment'}
                   >
                     Gönder
                   </button>
                 </form>
 
-                <div className="comment-list" style={{ marginTop: 'var(--space-md)' }}>
+                <div className="comment-list" style={{ marginTop: 12 }}>
                   {(!detail?.comments || detail.comments.length === 0) && (
                     <p className="field__help">Henüz yorum yapılmadı.</p>
                   )}
@@ -504,7 +476,7 @@ export default function LotRoomModal({
                         </strong>
                         <time className="field__help">{formatTimeOnly(c.createdAt)}</time>
                       </div>
-                      <p>{c.text}</p>
+                      <p style={{ color: 'var(--ink-2)', fontSize: '0.9rem' }}>{c.text}</p>
                     </article>
                   ))}
                 </div>
@@ -512,38 +484,42 @@ export default function LotRoomModal({
             </div>
 
             <div className="room-bidding">
-              <div className="price-box">
-                <div className="price-box__row">
+              <div className="price-deck">
+                <div className="price-deck__row">
                   <div>
-                    <div className="field__help">
+                    <div className="lot-card__label">
                       {lot.mode === 'auction'
                         ? lot.bidCount > 0
                           ? `Güncel teklif (${lot.bidCount} teklif)`
                           : 'Açılış fiyatı'
                         : `Sabit fiyat (${lot.stock} adet stok)`}
                     </div>
-                    <div className="price-box__figure num">{formatTRY(lot.currentPrice)}</div>
+                    <div className="price-deck__figure num">{formatTRY(lot.currentPrice)}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div
-                      className="field__help"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-3xs)' }}
+                      className="lot-card__label"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                     >
-                      <Clock size={14} aria-hidden="true" />
+                      <Clock size={12} aria-hidden="true" />
                       {lot.status === 'live' ? 'Kalan süre' : 'Durum'}
                     </div>
-                    <div className="price-box__clock num">
+                    <div className="price-deck__clock num">
                       {lot.status === 'live' ? formatRemaining(remainingMs) : statusLabel(lot.status)}
                     </div>
                   </div>
                 </div>
 
                 {lot.mode === 'auction' && lot.hasBidder && (
-                  <p className="field__help" style={{ marginTop: 'var(--space-xs)' }}>
-                    {isHighestBidder
-                      ? 'En yüksek teklif şu anda size ait.'
-                      : `Güncel lider: ${lot.highestBidderLabel || 'Kayıtlı üye'}`}
-                  </p>
+                  <div style={{ marginTop: 10 }}>
+                    {isHighestBidder ? (
+                      <span className="badge badge--sold">En yüksek teklif şu anda size ait</span>
+                    ) : (
+                      <span className="field__help">
+                        Güncel lider: {lot.highestBidderLabel || 'Kayıtlı üye'}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -567,7 +543,7 @@ export default function LotRoomModal({
                       <button
                         key={amt}
                         type="button"
-                        className={`btn ${idx === 0 ? 'btn--accent' : 'btn--frame'}`}
+                        className={`btn ${idx === 0 ? '' : 'btn--secondary'}`}
                         disabled={
                           busyAction === 'bid' ||
                           detail?.personal?.isSeller ||
@@ -575,7 +551,7 @@ export default function LotRoomModal({
                         }
                         onClick={() => handleBid(amt)}
                       >
-                        <Gavel size={15} aria-hidden="true" />
+                        <Gavel size={14} aria-hidden="true" />
                         {formatTRY(amt)}
                       </button>
                     ))}
@@ -618,7 +594,7 @@ export default function LotRoomModal({
                   <p className="field__help">
                     {detail?.personal?.isSeller
                       ? 'Kendi ürününüze teklif veremezsiniz.'
-                      : `Minimum artış adımı ${formatTRY(lot.increment || 100)}. Tüm teklifler sunucu transaction kaydı ile işlenir.`}
+                      : `Minimum artış ${formatTRY(lot.increment || 100)}. Tüm teklifler sunucuda kesinleşir.`}
                   </p>
                 </div>
               )}
@@ -627,7 +603,7 @@ export default function LotRoomModal({
                 <div className="form-stack">
                   <button
                     type="button"
-                    className="btn btn--accent"
+                    className="btn"
                     disabled={busyAction === 'buy' || detail?.personal?.isSeller || lot.stock < 1}
                     onClick={handleBuyNow}
                   >
@@ -635,15 +611,15 @@ export default function LotRoomModal({
                     {busyAction === 'buy' ? 'İşleniyor…' : `Hemen satın al (${formatTRY(lot.startPrice)})`}
                   </button>
                   <p className="field__help">
-                    Satın alma işlemi sunucuda siparişi awaiting_payment durumunda oluşturur.
+                    Sipariş sunucuda awaiting_payment durumunda oluşturulur.
                   </p>
                 </div>
               )}
 
               {isExpired && (
                 <div className="inline-feedback">
-                  <p style={{ marginBottom: 'var(--space-sm)' }}>
-                    Mezat süresi doldu. Kapanış kaydı otomatik görev beklenmeden şimdi kesinleştirilebilir.
+                  <p style={{ marginBottom: 10 }}>
+                    Mezat süresi doldu. Kapanış kaydı şimdi kesinleştirilebilir.
                   </p>
                   <button
                     type="button"
@@ -657,18 +633,16 @@ export default function LotRoomModal({
               )}
 
               {lot.mode === 'auction' && (
-                <div>
-                  <h3>Teklif geçmişi</h3>
-                  <div className="bid-tape" style={{ marginTop: 'var(--space-xs)' }}>
+                <div className="surface-card" style={{ padding: 16 }}>
+                  <h3 style={{ marginBottom: 10 }}>Teklif geçmişi</h3>
+                  <div className="bid-tape">
                     {(!lot.recentBids || lot.recentBids.length === 0) && (
-                      <p className="field__help" style={{ paddingBlock: 'var(--space-sm)' }}>
-                        Henüz teklif verilmedi. İlk teklif açılış fiyatından başlar.
-                      </p>
+                      <p className="field__help">Henüz teklif verilmedi. İlk teklif açılış fiyatından başlar.</p>
                     )}
                     {lot.recentBids?.map((b) => (
                       <div key={`${b.version}-${b.createdAt}`} className="bid-tape__row">
                         <span>{b.bidderLabel}</span>
-                        <strong>{formatTRY(b.amount)}</strong>
+                        <strong style={{ color: 'var(--gold)' }}>{formatTRY(b.amount)}</strong>
                         <time className="field__help">{formatTimeOnly(b.createdAt)}</time>
                       </div>
                     ))}
@@ -676,15 +650,15 @@ export default function LotRoomModal({
                 </div>
               )}
 
-              <div className="rule-hair" style={{ paddingTop: 'var(--space-md)' }}>
-                <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
-                  <Bookmark size={18} aria-hidden="true" />
+              <div className="surface-card" style={{ padding: 16 }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                  <Bookmark size={17} aria-hidden="true" />
                   Kişisel özel notum
                 </h3>
-                <p className="field__help" style={{ marginTop: 'var(--space-2xs)' }}>
-                  Bu not yalnız hesabınıza görünür ve sunucu veritabanında saklanır.
+                <p className="field__help" style={{ marginBottom: 10 }}>
+                  Yalnız size görünür ve sunucuda saklanır.
                 </p>
-                <form className="form-stack" onSubmit={handleSaveNote} style={{ marginTop: 'var(--space-xs)' }}>
+                <form className="form-stack" onSubmit={handleSaveNote}>
                   <textarea
                     className="textarea"
                     aria-label="Bu lot için kişisel notunuz"
@@ -701,17 +675,10 @@ export default function LotRoomModal({
                     disabled={!user}
                     maxLength={1000}
                   />
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 'var(--space-sm)',
-                    }}
-                  >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                     <span className="field__help">
                       {noteSaved && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2xs)' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--success)' }}>
                           <Check size={14} aria-hidden="true" />
                           Notunuz kaydedildi.
                         </span>
@@ -719,7 +686,7 @@ export default function LotRoomModal({
                     </span>
                     <button
                       type="submit"
-                      className="btn btn--quiet btn--sm"
+                      className="btn btn--secondary btn--sm"
                       disabled={!user || busyAction === 'note'}
                     >
                       Notu kaydet

@@ -17,12 +17,10 @@ export default function AuthModal({ initialMode = 'login', onClose, onAuthentica
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  // Focus first field ONLY when dialog mounts or user switches login/signup mode
   useEffect(() => {
     firstInputRef.current?.focus();
   }, [mode]);
 
-  // Body scroll lock, focus restoration, Escape close, and Tab focus trap
   useEffect(() => {
     const previousFocus = document.activeElement;
     const prevOverflow = document.body.style.overflow;
@@ -96,20 +94,20 @@ export default function AuthModal({ initialMode = 'login', onClose, onAuthentica
           <div>
             <h2 id="auth-modal-title">{mode === 'signup' ? 'Hesap oluştur' : 'Giriş yap'}</h2>
             <p className="field__help">
-              Oturumunuz güvenli HttpOnly çerez ile sunucuda doğrulanır.
+              Güvenli HttpOnly oturum ile canlı mezatlara hemen katılın.
             </p>
           </div>
           <button
             type="button"
-            className="btn btn--quiet btn--icon"
+            className="btn btn--ghost btn--icon"
             onClick={() => onCloseRef.current()}
             aria-label="Pencereyi kapat"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={19} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="seg" role="group" aria-label="Oturum biçimi" style={{ marginBottom: 'var(--space-lg)' }}>
+        <div className="seg" role="group" aria-label="Oturum biçimi" style={{ marginBottom: 18 }}>
           <button
             type="button"
             aria-pressed={mode === 'login'}

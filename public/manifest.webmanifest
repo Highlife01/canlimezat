@@ -2,13 +2,13 @@
   "id": "/",
   "name": "CanlıMezat",
   "short_name": "CanlıMezat",
-  "description": "Türkiye odaklı canlı açık artırma, koleksiyon mezat ve şeffaf teklif platformu",
+  "description": "Canlı mezat, gerçek zamanlı açık artırma ve sosyal alışveriş platformu",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ebe3d0",
-  "theme_color": "#1a1714",
+  "background_color": "#101118",
+  "theme_color": "#101118",
   "icons": [
     {
       "src": "/icon-192.png",
